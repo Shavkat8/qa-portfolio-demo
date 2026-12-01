@@ -14,7 +14,7 @@
 | **Отчёт Allure** | https://shavkat8.github.io/qa-portfolio-demo/ — обновляется после каждого прогона |
 | **Отчёт нагрузки** | https://shavkat8.github.io/qa-portfolio-demo/load-report.html |
 | **Тестов** | 38 (37 passed + 1 xfail по известному багу), параллельно в 4 потока ≈ 40 с |
-| **Нагрузка** | 20 пользователей, 30 с: ошибки 0 %, p95 ≈ 160 мс (SLA — < 1 % и < 500 мс) |
+| **Нагрузка** | 20 пользователей, 30 с, PostgreSQL в CI: 1840 запросов, ошибки 0 %, p95 ≈ 60 мс, ≈ 62 RPS (SLA — < 1 % и < 500 мс) |
 | **Документация** | [тест-план](docs/test-plan.md) · [тест-кейсы](docs/test-cases.md) · [баг-репорты](docs/bug-reports.md) |
 
 ## Что покрыто
@@ -96,7 +96,16 @@ poetry run locust -f load/locustfile.py --host $PAYMENTS_URL --headless -u 20 -r
 
 Линтер → PostgreSQL и Payments API в service-контейнере → все тесты в 4 потока → нагрузка с проверкой SLA → отчёт Allure с историей и отчёт Locust на GitHub Pages. Прогон на каждый push, pull request и ежедневно по расписанию. При падении — видео упавших тестов и лог сервиса в артефактах. Тот же пайплайн для GitLab — в [`.gitlab-ci.yml`](.gitlab-ci.yml).
 
-## Скриншоты отчёта
+## Скриншоты отчётов
+
+Сводка Allure: 38 тестов, тренд прогонов, окружение
 
 ![Сводка](portfolio/1_overview.png)
-![Шаги теста](portfolio/3_test_steps.png)
+
+Тест Payments API: запросы к API и SQL-проверки балансов в шагах
+
+![Шаги теста с проверкой в БД](portfolio/3_test_steps.png)
+
+Отчёт нагрузки Locust из CI
+
+![Нагрузка](portfolio/4_load_report.png)

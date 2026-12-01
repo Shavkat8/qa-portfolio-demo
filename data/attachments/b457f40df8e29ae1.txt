@@ -1,0 +1,2 @@
+422
+{"detail":[{"type":"decimal_max_places","loc":["body","amount"],"msg":"Decimal input should have no more than 2 decimal places","input":"10.001","ctx":{"decimal_places":2}}]}

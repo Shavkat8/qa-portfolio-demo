@@ -1,0 +1,2 @@
+422
+{"detail":[{"type":"decimal_type","loc":["body","amount"],"msg":"Decimal input should be an integer, float, string or Decimal object","input":null}]}

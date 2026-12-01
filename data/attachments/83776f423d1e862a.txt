@@ -1,0 +1,2 @@
+422
+{"detail":[{"type":"greater_than","loc":["body","amount"],"msg":"Input should be greater than 0","input":"-1.00","ctx":{"gt":0}}]}

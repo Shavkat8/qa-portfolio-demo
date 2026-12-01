@@ -1,0 +1,4 @@
+SELECT owner, currency, balance FROM accounts WHERE id = :id
+params={'id': 1}
+
+[{'owner': 'Autotest e23f667d', 'currency': 'USD', 'balance': Decimal('250.50')}]

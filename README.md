@@ -22,7 +22,7 @@
 
 ## Стек
 
-Python 3.12 · Pytest · Playwright · Requests · Pydantic · Allure · pytest-xdist · GitHub Actions · Ruff
+Python 3.12 · Poetry · Pytest · Playwright · Requests · Pydantic · Allure · pytest-xdist · GitHub Actions · Ruff
 
 ## Подходы
 
@@ -50,15 +50,15 @@ conftest.py     фикстуры: браузер, устройства, API-кл
 ## Запуск
 
 ```bash
-pip install -r requirements.txt
-playwright install chromium
+poetry install
+poetry run playwright install chromium
 
-pytest -n 4                 # все тесты
-pytest -m api               # только API
-pytest -m mobile            # только мобильная версия
-HEADLESS=0 pytest -m ui     # UI с открытым браузером
+poetry run pytest -n 4                 # все тесты
+poetry run pytest -m api               # только API
+poetry run pytest -m mobile            # только мобильная версия
+HEADLESS=0 poetry run pytest -m ui     # UI с открытым браузером
 
-allure serve allure-results # открыть отчёт
+allure serve allure-results            # открыть отчёт
 ```
 
 ## Скриншоты отчёта

@@ -23,8 +23,9 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install ruff==0.5.7
-      - run: ruff check .
+      - run: pipx install poetry
+      - run: poetry install --no-interaction --only dev
+      - run: poetry run ruff check .
 
   tests:
     needs: lint
@@ -35,15 +36,15 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-          cache: pip
 
-      - name: Установить зависимости
+      - name: Установить Poetry и зависимости
         run: |
-          pip install -r requirements.txt
-          playwright install --with-deps chromium
+          pipx install poetry
+          poetry install --no-interaction
+          poetry run playwright install --with-deps chromium
 
       - name: Прогон тестов (UI + Mobile + API)
-        run: pytest -n 4
+        run: poetry run pytest -n 4
 
       - name: Загрузить историю Allure
         if: always() && github.ref == 'refs/heads/main'

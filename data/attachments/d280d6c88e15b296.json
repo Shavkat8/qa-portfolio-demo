@@ -1,0 +1,11 @@
+{
+  "firstname": "Updated",
+  "lastname": "Demo9034",
+  "totalprice": 441,
+  "depositpaid": false,
+  "bookingdates": {
+    "checkin": "2027-01-04",
+    "checkout": "2027-01-09"
+  },
+  "additionalneeds": "Breakfast"
+}

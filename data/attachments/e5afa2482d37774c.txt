@@ -1,0 +1,4 @@
+SELECT balance FROM accounts WHERE id = :id
+params={'id': 6}
+
+[{'balance': Decimal('1000.00')}]

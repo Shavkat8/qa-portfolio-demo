@@ -1,0 +1,2 @@
+201
+{"id":7,"owner":"Autotest dbd33a34","currency":"RUB","balance":"1000.00"}

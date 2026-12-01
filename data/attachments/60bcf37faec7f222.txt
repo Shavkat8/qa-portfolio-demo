@@ -1,0 +1,4 @@
+SELECT status FROM transfers WHERE id = :id
+params={'id': 2}
+
+[{'status': 'completed'}]

@@ -3,3 +3,7 @@ allure-report/
 videos/
 __pycache__/
 .venv/
+payments.db
+load-report.html
+load-stats*.csv
+.idea/

@@ -30,6 +30,20 @@ jobs:
   tests:
     needs: lint
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: qa
+          POSTGRES_PASSWORD: qa
+          POSTGRES_DB: payments
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U qa -d payments" --health-interval 2s --health-retries 15
+    env:
+      DATABASE_URL: postgresql+psycopg://qa:qa@localhost:5432/payments
+      PAYMENTS_URL: http://127.0.0.1:8000
+      API_KEY: demo-key
     steps:
       - uses: actions/checkout@v5
 
@@ -40,11 +54,22 @@ jobs:
       - name: Установить Poetry и зависимости
         run: |
           pipx install poetry
-          poetry install --no-interaction
+          poetry install --no-interaction --with load
           poetry run playwright install --with-deps chromium
 
-      - name: Прогон тестов (UI + Mobile + API)
+      - name: Запустить Payments API (PostgreSQL)
+        run: |
+          nohup poetry run uvicorn app.main:app --port 8000 > api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/health && break; sleep 1; done
+
+      - name: Прогон тестов (UI + Mobile + API + Payments/БД)
         run: poetry run pytest -n 4
+
+      - name: Нагрузка (Locust, SLA — ошибки < 1 %, p95 < 500 мс)
+        if: always()
+        run: >-
+          poetry run locust -f load/locustfile.py --host $PAYMENTS_URL --headless
+          -u 20 -r 5 -t 30s --html load-report.html --only-summary
 
       - name: Загрузить историю Allure
         if: always() && github.ref == 'refs/heads/main'
@@ -61,6 +86,7 @@ jobs:
           mkdir -p allure-results/history
           if [ -d gh-pages/history ]; then cp -r gh-pages/history/. allure-results/history/; fi
           allure generate allure-results -o allure-report --clean
+          if [ -f load-report.html ]; then cp load-report.html allure-report/load-report.html; fi
 
       - name: Опубликовать отчёт на GitHub Pages
         if: always() && github.ref == 'refs/heads/main'
@@ -70,9 +96,11 @@ jobs:
           publish_branch: gh-pages
           publish_dir: allure-report
 
-      - name: Видео упавших тестов
+      - name: Видео упавших тестов и лог сервиса
         if: failure()
         uses: actions/upload-artifact@v5
         with:
-          name: videos
-          path: videos/
+          name: failure-artifacts
+          path: |
+            videos/
+            api.log

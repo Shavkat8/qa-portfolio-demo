@@ -1,7 +1,7 @@
 [tool.poetry]
 name = "qa-portfolio-demo"
 version = "1.0.0"
-description = "Демо автотестов: UI, Mobile и API на Python (Pytest, Playwright, Requests, Pydantic, Allure)"
+description = "Демо автотестов: UI, Mobile, API, БД и нагрузка на Python (Pytest, Playwright, Requests, Pydantic, SQLAlchemy, Locust, Allure)"
 authors = ["Shavkat Galiev"]
 readme = "README.md"
 package-mode = false
@@ -14,9 +14,20 @@ playwright = "^1.51.0"
 requests = "^2.32.3"
 pydantic = "^2.11.3"
 allure-pytest = "^2.14.0"
+fastapi = "^0.165.0"
+uvicorn = {extras = ["standard"], version = "^0.55.0"}
+sqlalchemy = "^2.1.9"
+psycopg = {extras = ["binary"], version = "^3.3.9"}
+pytest-rerunfailures = "^16.7"
 
 [tool.poetry.group.dev.dependencies]
 ruff = "^0.5.7"
+
+[tool.poetry.group.load]
+optional = true
+
+[tool.poetry.group.load.dependencies]
+locust = "^2.47.0"
 
 [build-system]
 requires = ["poetry-core"]

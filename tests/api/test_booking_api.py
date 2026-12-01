@@ -5,7 +5,10 @@ import pytest
 from api.schemas.booking import Booking, CreatedBooking
 from data.bookings import new_booking
 
-pytestmark = pytest.mark.api
+# Публичный стенд herokuapp иногда отвечает 503/таймаутом при «холодном старте» и под нагрузкой других пользователей.
+# Это не дефект проверяемой логики, поэтому — 2 перезапуска с паузой; каждый перезапуск виден в отчёте Allure.
+# В собственных сервисах (tests/service) перезапусков нет: там нестабильность — это баг.
+pytestmark = [pytest.mark.api, pytest.mark.flaky(reruns=2, reruns_delay=3)]
 
 
 @allure.epic("API бронирований")

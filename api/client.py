@@ -1,4 +1,4 @@
-"""HTTP-клиент API бронирований: каждый запрос и ответ прикладывается к шагу Allure."""
+"""HTTP-клиенты API: каждый запрос и ответ прикладывается к шагу Allure."""
 import json
 
 import allure
@@ -7,11 +7,11 @@ import requests
 from config import API_BASE_URL
 
 
-class BookingClient:
-    def __init__(self, base_url: str = API_BASE_URL):
+class BaseClient:
+    def __init__(self, base_url: str, headers: dict | None = None):
         self.base_url = base_url
         self.session = requests.Session()
-        self.session.headers.update({"Accept": "application/json"})
+        self.session.headers.update({"Accept": "application/json", **(headers or {})})
 
     def _request(self, method: str, path: str, **kwargs) -> requests.Response:
         kwargs.setdefault("timeout", 30)
@@ -20,8 +20,18 @@ class BookingClient:
             body = kwargs.get("json")
             if body is not None:
                 allure.attach(json.dumps(body, ensure_ascii=False, indent=2), "Запрос", allure.attachment_type.JSON)
+            if kwargs.get("headers"):
+                headers = json.dumps(kwargs["headers"], ensure_ascii=False)
+                allure.attach(headers, "Заголовки", allure.attachment_type.JSON)
             allure.attach(f"{resp.status_code}\n{resp.text}", "Ответ", allure.attachment_type.TEXT)
             return resp
+
+
+class BookingClient(BaseClient):
+    """Публичный учебный стенд restful-booker."""
+
+    def __init__(self, base_url: str = API_BASE_URL):
+        super().__init__(base_url)
 
     def auth(self, username: str = "admin", password: str = "password123") -> str:
         token = self._request("POST", "/auth", json={"username": username, "password": password}).json()["token"]

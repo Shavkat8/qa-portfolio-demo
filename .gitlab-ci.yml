@@ -1,0 +1,56 @@
+# Тот же пайплайн для GitLab: линтер → тесты (UI, Mobile, API, Payments + PostgreSQL) → нагрузка → отчёт Allure в Pages.
+stages: [lint, test, report]
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  POETRY_VIRTUALENVS_IN_PROJECT: "true"
+  POSTGRES_USER: qa
+  POSTGRES_PASSWORD: qa
+  POSTGRES_DB: payments
+  DATABASE_URL: postgresql+psycopg://qa:qa@postgres:5432/payments
+  PAYMENTS_URL: http://127.0.0.1:8000
+  API_KEY: demo-key
+
+default:
+  image: mcr.microsoft.com/playwright/python:v1.51.0-noble
+  cache:
+    key: { files: [poetry.lock] }
+    paths: [.cache/pip, .venv]
+  before_script:
+    - pip install poetry
+    - poetry install --no-interaction --with load
+
+lint:
+  stage: lint
+  script:
+    - poetry run ruff check .
+
+tests:
+  stage: test
+  services: [postgres:16-alpine]
+  script:
+    - nohup poetry run uvicorn app.main:app --port 8000 > api.log 2>&1 &
+    - for i in $(seq 1 30); do curl -sf $PAYMENTS_URL/health && break; sleep 1; done
+    - poetry run pytest -n 4
+    - poetry run locust -f load/locustfile.py --host $PAYMENTS_URL --headless -u 20 -r 5 -t 30s --html load-report.html --only-summary
+  allow_failure:
+    exit_codes: [1]      # упавшие тесты — жёлтый пайплайн, отчёт всё равно публикуется
+  artifacts:
+    when: always
+    expire_in: 14 days
+    paths: [allure-results/, load-report.html, videos/, api.log]
+
+pages:
+  stage: report
+  when: always
+  image: node:20
+  before_script: []
+  script:
+    - npm install -g allure-commandline@2.32.0
+    - apt-get update -qq && apt-get install -y -qq default-jre-headless > /dev/null
+    - allure generate allure-results -o public --clean
+    - cp load-report.html public/ || true
+  artifacts:
+    paths: [public]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

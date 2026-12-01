@@ -1,0 +1,25 @@
+# Payments API + PostgreSQL одной командой:
+#   docker compose up -d
+#   PAYMENTS_URL=http://localhost:8000 DATABASE_URL=postgresql+psycopg://qa:qa@localhost:5432/payments poetry run pytest -m service
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: qa
+      POSTGRES_PASSWORD: qa
+      POSTGRES_DB: payments
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qa -d payments"]
+      interval: 2s
+      retries: 15
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://qa:qa@db:5432/payments
+      API_KEY: demo-key
+    ports: ["8000:8000"]
+    depends_on:
+      db:
+        condition: service_healthy

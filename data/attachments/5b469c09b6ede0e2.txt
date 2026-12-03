@@ -1,0 +1,4 @@
+SELECT * FROM transfers WHERE idempotency_key = :k
+params={'k': '5ab1723902c84a78a58edc1e3b8f1e95'}
+
+[{'id': 1, 'idempotency_key': '5ab1723902c84a78a58edc1e3b8f1e95', 'from_account_id': 11, 'to_account_id': 13, 'amount': Decimal('100.00'), 'currency': 'RUB', 'status': 'completed', 'created_at': datetime.datetime(2026, 12, 3, 6, 27, 45, 819537, tzinfo=datetime.timezone.utc)}]

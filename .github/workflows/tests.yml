@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    - cron: "0 6 * * *"   # ежедневный прогон в 09:00 МСК
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -51,27 +51,27 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Установить Poetry и зависимости
+      - name: Установка
         run: |
           pipx install poetry
           poetry install --no-interaction --with load
           poetry run playwright install --with-deps chromium
 
-      - name: Запустить Payments API (PostgreSQL)
+      - name: Payments API
         run: |
           nohup poetry run uvicorn app.main:app --port 8000 > api.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/health && break; sleep 1; done
 
-      - name: Прогон тестов (UI + Mobile + API + Payments/БД)
+      - name: Тесты
         run: poetry run pytest -n 4
 
-      - name: Нагрузка (Locust, SLA — ошибки < 1 %, p95 < 500 мс)
+      - name: Нагрузка
         if: always()
         run: >-
           poetry run locust -f load/locustfile.py --host $PAYMENTS_URL --headless
           -u 20 -r 5 -t 30s --html load-report.html --only-summary
 
-      - name: Загрузить историю Allure
+      - name: История Allure
         if: always() && github.ref == 'refs/heads/main'
         uses: actions/checkout@v5
         continue-on-error: true
@@ -79,7 +79,7 @@ jobs:
           ref: gh-pages
           path: gh-pages
 
-      - name: Собрать отчёт Allure
+      - name: Отчёт Allure
         if: always() && github.ref == 'refs/heads/main'
         run: |
           npm install -g allure-commandline@2.32.0
@@ -88,7 +88,7 @@ jobs:
           allure generate allure-results -o allure-report --clean
           if [ -f load-report.html ]; then cp load-report.html allure-report/load-report.html; fi
 
-      - name: Опубликовать отчёт на GitHub Pages
+      - name: GitHub Pages
         if: always() && github.ref == 'refs/heads/main'
         uses: peaceiris/actions-gh-pages@v4
         with:
@@ -96,7 +96,7 @@ jobs:
           publish_branch: gh-pages
           publish_dir: allure-report
 
-      - name: Видео упавших тестов и лог сервиса
+      - name: Видео и лог
         if: failure()
         uses: actions/upload-artifact@v5
         with:

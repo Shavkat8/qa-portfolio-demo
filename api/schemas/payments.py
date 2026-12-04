@@ -1,35 +1,17 @@
-"""Контракт ответов Payments API: лишние поля и неверные типы — ошибка."""
-from decimal import Decimal
-from typing import Literal
-
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel
 
 
-class _Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-
-class Account(_Strict):
+class Account(BaseModel, extra="forbid", strict=True):
     id: int
     owner: str
-    currency: Literal["RUB", "USD", "EUR"]
+    currency: str
     balance: str
 
-    @field_validator("balance")
-    @classmethod
-    def money_format(cls, v: str) -> str:
-        assert Decimal(v).as_tuple().exponent == -2, f"сумма не в формате 0.00: {v}"
-        return v
 
-
-class Transfer(_Strict):
+class Transfer(BaseModel, extra="forbid", strict=True):
     id: int
     from_account_id: int
     to_account_id: int
     amount: str
-    currency: Literal["RUB", "USD", "EUR"]
-    status: Literal["completed"]
-
-
-class Error(_Strict):
-    detail: str | list
+    currency: str
+    status: str

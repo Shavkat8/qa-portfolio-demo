@@ -1,7 +1,7 @@
 [tool.poetry]
 name = "qa-portfolio-demo"
 version = "1.0.0"
-description = "Демо автотестов: UI, Mobile, API, БД и нагрузка на Python (Pytest, Playwright, Requests, Pydantic, SQLAlchemy, Locust, Allure)"
+description = "Автотесты на Python"
 authors = ["Shavkat Galiev"]
 readme = "README.md"
 package-mode = false

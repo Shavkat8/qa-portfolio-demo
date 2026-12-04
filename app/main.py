@@ -1,15 +1,3 @@
-"""Payments API: счета и переводы.
-
-Бизнес-правила:
-- сумма перевода > 0, не больше двух знаков после запятой;
-- валюты счетов должны совпадать;
-- на счёте списания должно хватать средств — иначе 409;
-- заголовок Idempotency-Key обязателен: повтор с тем же ключом возвращает уже созданный перевод
-  и не списывает деньги второй раз;
-- все запросы, кроме /health, — с заголовком X-API-Key.
-
-Известный дефект (оставлен намеренно, см. docs/bug-reports.md): BUG-PAY-001 — перевод на тот же счёт не запрещён.
-"""
 import os
 from contextlib import asynccontextmanager
 from decimal import Decimal
@@ -118,7 +106,7 @@ def create_transfer(body: TransferIn, s: DB,
     dst = s.get(Account, body.to_account_id, with_for_update=True)
     if not src or not dst:
         raise HTTPException(404, "account not found")
-    # BUG-PAY-001 (намеренно): нет проверки src.id == dst.id — перевод «самому себе» проходит.
+    # BUG-PAY-001: перевод самому себе не запрещён, оставлено специально
     if src.currency != dst.currency:
         raise HTTPException(422, "currency mismatch")
     if src.balance < body.amount:

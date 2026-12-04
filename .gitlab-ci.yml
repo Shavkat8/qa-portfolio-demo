@@ -1,4 +1,3 @@
-# Тот же пайплайн для GitLab: линтер → тесты (UI, Mobile, API, Payments + PostgreSQL) → нагрузка → отчёт Allure в Pages.
 stages: [lint, test, report]
 
 variables:
@@ -34,7 +33,7 @@ tests:
     - poetry run pytest -n 4
     - poetry run locust -f load/locustfile.py --host $PAYMENTS_URL --headless -u 20 -r 5 -t 30s --html load-report.html --only-summary
   allow_failure:
-    exit_codes: [1]      # упавшие тесты — жёлтый пайплайн, отчёт всё равно публикуется
+    exit_codes: [1]
   artifacts:
     when: always
     expire_in: 14 days

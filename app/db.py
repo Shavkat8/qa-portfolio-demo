@@ -1,4 +1,3 @@
-"""Подключение к БД: PostgreSQL в Docker/CI, SQLite — для быстрого локального запуска без Docker."""
 import os
 from datetime import datetime
 from decimal import Decimal

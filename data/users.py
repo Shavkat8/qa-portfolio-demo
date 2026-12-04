@@ -1,14 +1,3 @@
-"""Тестовые пользователи учебного магазина (публичные данные saucedemo.com)."""
-from dataclasses import dataclass
-
+STANDARD = "standard_user"
+LOCKED = "locked_out_user"
 PASSWORD = "secret_sauce"
-
-
-@dataclass(frozen=True)
-class User:
-    username: str
-    password: str = PASSWORD
-
-
-STANDARD = User("standard_user")
-LOCKED = User("locked_out_user")

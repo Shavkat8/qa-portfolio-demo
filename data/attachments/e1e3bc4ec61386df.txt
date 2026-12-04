@@ -1,4 +1,0 @@
-SELECT balance FROM accounts WHERE id = :id
-params={'id': 16}
-
-[{'balance': Decimal('250.75')}]

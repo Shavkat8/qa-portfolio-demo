@@ -1,4 +1,0 @@
-SELECT owner, currency, balance FROM accounts WHERE id = :id
-params={'id': 10}
-
-[{'owner': 'Autotest 3405eda3', 'currency': 'USD', 'balance': Decimal('250.50')}]

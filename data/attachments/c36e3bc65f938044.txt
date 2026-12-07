@@ -1,0 +1,2 @@
+200
+{"firstname":"Autotest","lastname":"Demo7680","totalprice":999,"depositpaid":true,"bookingdates":{"checkin":"2026-12-25","checkout":"2026-12-30"},"additionalneeds":"Breakfast"}

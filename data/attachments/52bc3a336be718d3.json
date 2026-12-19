@@ -1,0 +1,11 @@
+{
+  "firstname": "Autotest",
+  "lastname": "Demo9145",
+  "totalprice": 115,
+  "depositpaid": true,
+  "bookingdates": {
+    "checkin": "2027-02-14",
+    "checkout": "2027-02-19"
+  },
+  "additionalneeds": "Breakfast"
+}

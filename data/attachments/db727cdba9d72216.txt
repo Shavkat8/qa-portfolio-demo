@@ -1,2 +1,0 @@
-200
-{"id":10,"owner":"Autotest 12bc413d","currency":"RUB","balance":"250.75"}

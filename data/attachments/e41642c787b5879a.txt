@@ -1,0 +1,2 @@
+200
+{"bookingid":3460,"booking":{"firstname":"Autotest","lastname":"Demo4814","totalprice":84,"depositpaid":true,"bookingdates":{"checkin":"2027-02-17","checkout":"2027-02-22"},"additionalneeds":"Breakfast"}}
